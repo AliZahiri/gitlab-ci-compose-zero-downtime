@@ -2,7 +2,7 @@
 
 <!-- daily-pr-task: compose-health-endpoint-contract-gate -->
 
-A container health command and a public promotion check must observe the same explicit contract. This offline gate validates declared service health endpoint metadata: an absolute health path, a success status, a bounded timeout, and an explicit authentication-free probe designation. It validates configuration only and does not make network calls.
+A container health command and a public promotion check must observe the same explicit contract. This offline gate validates declared service health endpoint metadata: a single-origin absolute path without authority prefixes, decoded query or fragment delimiters, whitespace, or backslashes; a success status; a bounded timeout; and an explicit authentication-free probe designation. It validates configuration only and does not make network calls.
 
 ## Portfolio Value
 
