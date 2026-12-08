@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import posixpath
 
 _DANGEROUS_SOURCES = {"/", "/dev", "/proc", "/sys", "/var/run/docker.sock"}
 
@@ -9,7 +10,8 @@ def _valid_root(value: object) -> bool:
 
 
 def _under_root(path: str, roots: tuple[str, ...]) -> bool:
-    return any(path == root or path.startswith(root + "/") for root in roots)
+    normalized = posixpath.normpath(path)
+    return any(normalized == root or normalized.startswith(root + "/") for root in roots)
 
 
 def compose_bind_mount_violations(services: dict[str, object], *, allowed_source_roots: tuple[str, ...] = ("/srv/app/config", "/srv/app/data")) -> tuple[str, ...]:

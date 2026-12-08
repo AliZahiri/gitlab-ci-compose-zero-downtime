@@ -21,6 +21,11 @@ class ComposeBindMountSafetyGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compose_bind_mount_violations({"api": {"bind_mounts": []}}, allowed_source_roots=("/",))
 
+    def test_source_traversal_cannot_escape_an_allowed_root(self):
+        services = {"api": {"bind_mounts": [{"source": "/srv/app/config/../secrets", "target": "/app/config/secrets", "read_only": True}]}}
+        violations = compose_bind_mount_violations(services)
+        self.assertIn("service:api:mount_0:source_must_be_under_an_allowed_root", violations)
+
 
 if __name__ == "__main__":
     unittest.main()
