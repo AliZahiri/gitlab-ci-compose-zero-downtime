@@ -2,7 +2,7 @@
 
 <!-- daily-pr-task: compose-bind-mount-safety-gate -->
 
-Bind mounts can silently expand a container's host access. This offline gate validates declared bind-mount metadata: each mount has an absolute source and target, comes from an explicitly approved host root, is not a sensitive host path such as the Docker socket, and is read-only. It evaluates plan metadata and does not parse or run Docker Compose.
+Bind mounts can silently expand a container's host access. This offline gate validates declared bind-mount metadata: each mount has an absolute source and target, its normalized source remains under an explicitly approved host root, it is not a sensitive host path such as the Docker socket, and it is read-only. It evaluates plan metadata and does not parse or run Docker Compose.
 
 ## Portfolio Value
 
