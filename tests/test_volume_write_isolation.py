@@ -19,3 +19,11 @@ class BlueGreenVolumeWriteIsolationTests(unittest.TestCase):
         violations = volume_write_isolation_violations(mounts, [])
         self.assertIn("active:mount_0_target_must_be_absolute", violations)
         self.assertIn("active:mount_targets_must_be_unique", violations)
+
+    def test_absolute_source_aliases_share_one_volume_identity(self):
+        active = [{"source": "/srv/app/data/../shared", "target": "/data", "read_only": False}]
+        candidate = [{"source": "/srv/app/shared", "target": "/data", "read_only": True}]
+        self.assertIn(
+            "shared_writable_volume:/srv/app/shared",
+            volume_write_isolation_violations(active, candidate),
+        )

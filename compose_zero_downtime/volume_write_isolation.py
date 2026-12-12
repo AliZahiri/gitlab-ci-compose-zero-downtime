@@ -1,5 +1,16 @@
 from __future__ import annotations
 
+import posixpath
+
+
+def _canonical_volume_identity(source: str) -> str:
+    value = source.strip()
+    if value.startswith('/'):
+        normalized = posixpath.normpath(value)
+        if normalized.startswith('//'):
+            normalized = '/' + normalized.lstrip('/')
+        return normalized
+    return value
 
 def volume_write_isolation_violations(active: list[dict[str, object]], candidate: list[dict[str, object]]) -> tuple[str, ...]:
     violations: list[str] = []
@@ -28,7 +39,7 @@ def volume_write_isolation_violations(active: list[dict[str, object]], candidate
             if not isinstance(read_only, bool):
                 violations.append(f"{color}:mount_{index}_read_only_must_be_boolean")
             if isinstance(source, str) and source.strip() and isinstance(read_only, bool):
-                sources[source] = read_only
+                sources[_canonical_volume_identity(source)] = read_only
         normalized[color] = sources
     for source in set(normalized.get("active", {})).intersection(normalized.get("candidate", {})):
         if not normalized["active"][source] or not normalized["candidate"][source]:
