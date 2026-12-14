@@ -1501,6 +1501,18 @@
     "portfolio_reason": "Prevents a blue-green promotion from trusting stale or cross-release health evidence, making the alert and rollback boundary explicit.",
     "test_instructions": "Run python3 -m unittest discover -s tests and confirm matching recent success probes pass while stale, duplicate, failed, or cross-release evidence fails.",
     "change_kind": "docs-and-code"
+  },
+  {
+    "id": "rollback-command-safety-contract",
+    "title": "Add rollback command safety contract",
+    "files": [
+      {"path": "docs/daily/rollback-command-safety-contract.md", "kind": "document", "content": "Rollback metadata should identify a release and target color without turning an unreviewed shell string into deployment input. This offline contract requires an explicit blue/green target, a non-empty release identifier, approval evidence, and a dry-run flag. It does not execute commands or change traffic."},
+      {"path": "scripts/validate_rollback_command.py", "content": "from __future__ import annotations\n\n\ndef rollback_command_violations(commands: object) -> tuple[str, ...]:\n    if not isinstance(commands, list) or not commands:\n        return ('rollback_commands_must_be_a_non_empty_list',)\n    violations: list[str] = []\n    seen: set[str] = set()\n    for position, command in enumerate(commands):\n        prefix = f'command_{position}'\n        if not isinstance(command, dict):\n            violations.append(f'{prefix}:command_must_be_an_object')\n            continue\n        release_id = command.get('release_id')\n        if not isinstance(release_id, str) or not release_id.strip():\n            violations.append(f'{prefix}:release_id_is_required')\n        elif release_id in seen:\n            violations.append(f'{prefix}:release_id_must_be_unique')\n        else:\n            seen.add(release_id)\n        if command.get('target_color') not in {'blue', 'green'}:\n            violations.append(f'{prefix}:target_color_must_be_blue_or_green')\n        if command.get('approved') is not True:\n            violations.append(f'{prefix}:rollback_must_be_approved')\n        if command.get('dry_run') is not True:\n            violations.append(f'{prefix}:rollback_must_be_dry_run_before_execution')\n    return tuple(violations)\n"},
+      {"path": "tests/test_validate_rollback_command.py", "content": "import unittest\n\nfrom scripts.validate_rollback_command import rollback_command_violations\n\n\nclass RollbackCommandSafetyTests(unittest.TestCase):\n    def test_approved_dry_run_command_passes(self):\n        command = {'release_id': 'rel-42', 'target_color': 'blue', 'approved': True, 'dry_run': True}\n        self.assertEqual((), rollback_command_violations([command]))\n\n    def test_unapproved_live_duplicate_command_fails(self):\n        command = {'release_id': 'rel-42', 'target_color': 'red', 'approved': False, 'dry_run': False}\n        violations = rollback_command_violations([command, command])\n        self.assertIn('command_0:target_color_must_be_blue_or_green', violations)\n        self.assertIn('command_0:rollback_must_be_approved', violations)\n        self.assertIn('command_0:rollback_must_be_dry_run_before_execution', violations)\n        self.assertIn('command_1:release_id_must_be_unique', violations)\n"}
+    ],
+    "portfolio_reason": "Makes rollback readiness reviewable and keeps the automation boundary deterministic before any traffic-changing command can be considered.",
+    "test_instructions": "Run python3 -m unittest discover -s tests and confirm approved dry-run blue/green commands pass while unapproved, live, invalid, or duplicate commands fail.",
+    "change_kind": "docs-and-code"
   }
 ]
 }
