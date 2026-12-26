@@ -15,3 +15,21 @@ class RollbackCommandSafetyTests(unittest.TestCase):
         self.assertIn('command_0:rollback_must_be_approved', violations)
         self.assertIn('command_0:rollback_must_be_dry_run_before_execution', violations)
         self.assertIn('command_1:release_id_must_be_unique', violations)
+
+    def test_release_id_rejects_whitespace_shell_and_unbounded_values(self):
+        commands = [
+            {'release_id': 'rel 42', 'target_color': 'blue', 'approved': True, 'dry_run': True},
+            {'release_id': 'rel;42', 'target_color': 'green', 'approved': True, 'dry_run': True},
+            {'release_id': 'r' * 129, 'target_color': 'blue', 'approved': True, 'dry_run': True},
+        ]
+
+        violations = rollback_command_violations(commands)
+
+        self.assertEqual(
+            (
+                'command_0:release_id_must_be_a_bounded_identifier',
+                'command_1:release_id_must_be_a_bounded_identifier',
+                'command_2:release_id_must_be_a_bounded_identifier',
+            ),
+            violations,
+        )

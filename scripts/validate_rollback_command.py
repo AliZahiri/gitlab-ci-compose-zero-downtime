@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import re
+
+
+_RELEASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
 
 def rollback_command_violations(commands: object) -> tuple[str, ...]:
     if not isinstance(commands, list) or not commands:
@@ -14,6 +18,8 @@ def rollback_command_violations(commands: object) -> tuple[str, ...]:
         release_id = command.get('release_id')
         if not isinstance(release_id, str) or not release_id.strip():
             violations.append(f'{prefix}:release_id_is_required')
+        elif not _RELEASE_ID.fullmatch(release_id):
+            violations.append(f'{prefix}:release_id_must_be_a_bounded_identifier')
         elif release_id in seen:
             violations.append(f'{prefix}:release_id_must_be_unique')
         else:
