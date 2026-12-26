@@ -8,6 +8,11 @@ states otherwise.
 
 ## [Unreleased]
 
+### Security
+
+- Rollback command metadata now accepts only bounded release identifiers, keeping
+  whitespace and shell-like values out of downstream deployment inputs.
+
 ## [0.3.0] - 2026-11-05
 
 ### Added
